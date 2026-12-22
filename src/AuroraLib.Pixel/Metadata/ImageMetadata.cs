@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Numerics;
 
 namespace AuroraLib.Pixel.Metadata
@@ -45,6 +47,48 @@ namespace AuroraLib.Pixel.Metadata
             get => TryGet<ColorSpace>(nameof(ColorSpace));
             set => Set(nameof(ColorSpace), value);
         }
+
+        /// <summary>
+        /// Gets or sets the title or name associated with the image.
+        /// </summary>
+        public string Title
+        {
+            get => TryGetText(nameof(Title));
+            set => SetText(nameof(Title), value);
+        }
+
+        /// <summary>
+        /// Gets or sets the name of the software used to create or encode the image.
+        /// </summary>
+        public string Software
+        {
+            get => TryGetText(nameof(Software));
+            set => SetText(nameof(Software), value);
+        }
+
+        /// <summary>
+        /// Gets or sets the creation date and time of the image.
+        /// </summary>
+        public DateTimeOffset? CreationTime
+        {
+            get
+            {
+                string value = TryGetText(CreationTimeKey);
+                if (!string.IsNullOrWhiteSpace(value) && DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out DateTimeOffset result))
+                {
+                    return result;
+                }
+                return null;
+            }
+            set
+            {
+                if (value.HasValue)
+                    SetText(CreationTimeKey, value.Value.ToUniversalTime().ToString("r", CultureInfo.InvariantCulture));
+                else
+                    Text.Remove(CreationTimeKey);
+            }
+        }
+        private const string CreationTimeKey = "Creation Time";
 
         /// <summary>
         /// Stores arbitrary textual metadata associated with the image.
@@ -142,6 +186,17 @@ namespace AuroraLib.Pixel.Metadata
                 Profiles.Remove(key);
             else
                 Profiles[key] = value;
+        }
+
+        private string TryGetText(string key)
+            => Text.TryGetValue(key, out string? value) ? value : string.Empty;
+
+        private void SetText(string key, string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                Text.Remove(key);
+            else
+                Text[key] = value;
         }
     }
 }
