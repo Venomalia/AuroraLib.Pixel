@@ -1,11 +1,11 @@
 ﻿using AuroraLib.Pixel.Metadata;
+using AuroraLib.Pixel.PixelFormats;
 using AuroraLib.Pixel.PixelProcessor;
 using AuroraLib.Pixel.PixelProcessor.Helper;
 using AuroraLib.Pixel.Processing;
 using AuroraLib.Pixel.Processing.Processor;
 using AuroraLib.Pixel.Processing.Quantizer;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Numerics;
@@ -185,7 +185,11 @@ namespace AuroraLib.Pixel.Image
 
             var rowAccessor = new RowAccessor<TIndex>(_image, x, toCopy);
             Span<TIndex> row = rowAccessor[y];
-            GetOrAddColorIndices(pixelRow.Slice(0, toCopy), row);
+            for (int i = 0; i < toCopy; i++)
+            {
+                ref var pixel = ref row[i];
+                pixel.I = GetOrAddColorIndex(pixelRow[i], pixel.I);
+            }
 
             if (rowAccessor.IsBuffered)
                 rowAccessor[y] = row;
@@ -212,58 +216,6 @@ namespace AuroraLib.Pixel.Image
             }
             _palette_ref[index]++;
             return index;
-        }
-
-        private void GetOrAddColorIndices(ReadOnlySpan<TColor> newColors, Span<TIndex> indices)
-        {
-            var palett = Palette.Span;
-
-            for (int i = 0; i < indices.Length; i++)
-            {
-                _palette_ref[indices[i].I]--;
-            }
-
-            var colorCounts = new Dictionary<TColor, int>(newColors.Length);
-            for (int i = 0; i < newColors.Length; i++)
-            {
-                var color = newColors[i];
-                colorCounts.TryGetValue(color, out int count);
-                colorCounts[color] = count + 1;
-            }
-
-            foreach (var kv in colorCounts)
-            {
-                TColor color = kv.Key;
-                int count = kv.Value;
-
-                // If the color is not in the palette
-                int index = palett.IndexOf(color);
-                if (index < 0)
-                {
-                    // Check if there is a free slot available
-                    index = _palette_ref.AsSpan(0, Palette.Length).IndexOf(0);
-                    if (index < 0)
-                    {
-                        // If the palette is full, ask the quantizer which palette color will be replaced/merged.
-                        index = Quantizer.ResolveColor(this, color, count);
-                    }
-                    else
-                    {
-                        // Add the new color to the palette
-                        palett[index] = color;
-                    }
-                }
-
-                _palette_ref[index] += count;
-
-                // Replaced count with index
-                colorCounts[color] = index;
-            }
-
-            for (int i = 0; i < indices.Length; i++)
-            {
-                indices[i].I = colorCounts[newColors[i]];
-            }
         }
 
         /// <inheritdoc/>
