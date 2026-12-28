@@ -48,13 +48,38 @@ namespace AuroraLib.Pixel.Metadata
             set => Set(nameof(ColorSpace), value);
         }
 
+        #region Common text fields
         /// <summary>
         /// Gets or sets the title or name associated with the image.
         /// </summary>
         public string Title
         {
-            get => TryGetText(nameof(Title));
+            get
+            {
+                var title = TryGetText(nameof(Title));
+                if (string.IsNullOrEmpty(title))
+                    title = TryGetText(nameof(AssetId));
+                return title;
+            }
             set => SetText(nameof(Title), value);
+        }
+
+        /// <summary>
+        /// Gets or sets the name of the author or creator of the image.
+        /// </summary>
+        public string Author
+        {
+            get => TryGetText(nameof(Author));
+            set => SetText(nameof(Author), value);
+        }
+
+        /// <summary>
+        /// Gets or sets a description or additional notes for the image.
+        /// </summary>
+        public string Description
+        {
+            get => TryGetText(nameof(Description));
+            set => SetText(nameof(Description), value);
         }
 
         /// <summary>
@@ -64,6 +89,20 @@ namespace AuroraLib.Pixel.Metadata
         {
             get => TryGetText(nameof(Software));
             set => SetText(nameof(Software), value);
+        }
+
+        /// <summary>
+        /// Gets or sets the unique asset identifier associated with the image.
+        /// </summary>
+        public ulong AssetId
+        {
+            get
+            {
+                ulong.TryParse(TryGetText(nameof(AssetId)), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out ulong id);
+                return id;
+            }
+
+            set => SetText(nameof(AssetId), value == 0 ? string.Empty : value.ToString("x"));
         }
 
         /// <summary>
@@ -89,6 +128,29 @@ namespace AuroraLib.Pixel.Metadata
             }
         }
         private const string CreationTimeKey = "Creation Time";
+
+        /// <summary>
+        /// Retrieves the metadata text value associated with the specified key.
+        /// </summary>
+        /// <param name="key">The key of the metadata entry to retrieve.</param>
+        /// <returns>The associated text value if found; otherwise, <see cref="string.Empty"/>.</returns>
+        public string TryGetText(string key)
+            => Text.TryGetValue(key, out string? value) ? value : string.Empty;
+
+        /// <summary>
+        /// Sets or removes a metadata text entry for the specified key.
+        /// </summary>
+        /// <param name="key">The key of the metadata entry to update.</param>
+        /// <param name="value">The text value to assign. If <see langword="null"/> or whitespace, the entry is removed.</param>
+        public void SetText(string key, string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                Text.Remove(key);
+            else
+                Text[key] = value;
+        }
+
+        #endregion
 
         /// <summary>
         /// Stores arbitrary textual metadata associated with the image.
@@ -188,15 +250,5 @@ namespace AuroraLib.Pixel.Metadata
                 Profiles[key] = value;
         }
 
-        private string TryGetText(string key)
-            => Text.TryGetValue(key, out string? value) ? value : string.Empty;
-
-        private void SetText(string key, string value)
-        {
-            if (string.IsNullOrWhiteSpace(value))
-                Text.Remove(key);
-            else
-                Text[key] = value;
-        }
     }
 }
