@@ -101,7 +101,6 @@ namespace AuroraLib.Pixel.Metadata
                 ulong.TryParse(TryGetText(nameof(AssetId)), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out ulong id);
                 return id;
             }
-
             set => SetText(nameof(AssetId), value == 0 ? string.Empty : value.ToString("x"));
         }
 

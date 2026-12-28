@@ -6,7 +6,7 @@
 		<ImplicitUsings>disable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<Title>AuroraLib.Pixel.SkiaSharpExtension</Title>
-		<Version>1.5.5</Version>
+		<Version>1.5.6</Version>
 		<AssemblyVersion>$(Version)</AssemblyVersion>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
@@ -42,7 +42,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <PackageReference Include="SkiaSharp" Version="4.152.0" />
+	  <PackageReference Include="SkiaSharp" Version="4.159.0" />
 	</ItemGroup>
 
 	<ItemGroup>
